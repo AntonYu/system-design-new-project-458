@@ -62,14 +62,66 @@ node-a: доля записи 1.00, в пик 900 из 600 записей в с�
 
 В предел укладывается только размещение, где город 1 стоит отдельно от городов 2 и 3.
 
-При выборе ключа размещения `город` будет следующее распределение записей по узлам. Выбираем размещение: город 1 на `node-b`, города 2 и 3 на `node-a`, кол-во пиковых записей будет следующее:
-* `node-a` - 900 x (0.25 + 0.15) = 360 записей/сек, укладываемся в потолок 600 записей/сек
-* `node-b` - 900 x 0.6 = 540 записей/сек, укладываемся в потолок 600 записей/сек, достигнуто 90% предела, запас всего 60 записей/сек.
+При выборе ключа размещения `город` будет следующее распределение записей по узлам. Выбираем размещение:
+* `node-a` (город 1): 900 × 0.6 = 540 записей/сек, это 90% предела, запас 60;
+* `node-b` (города 2 и 3): 900 × (0.25 + 0.15) = 360 записей/сек.
 
+Выбрали перенос двух маленьких городов 2 и 3, чтобы не переносить один большой растущий город.
+
+Выбор размещения записан в `design/adr/010-placement.md`, отчеты опытов на локальном стенде - в `reports/placement.md`. Итоговое размещение - город 1 в `node_a`, города 2 и 3 - в `node_b` (в `config/placement.json`). Поток записи не превышает лимит в `make stats`:
+
+```
+docker compose exec -T -e MINUTES=5 app node src/tools/stats.ts
+Поездки за 5 мин по активным городам узлов
+node    city  recent  total
+node-a     1      36  12036
+node-b     2      15   5016
+node-b     3       9   3009
+node-a: доля записи 0.60, в пик 540 из 600 записей в секунду
+node-b: доля записи 0.40, в пик 360 из 600 записей в секунду
+```
 
 ## Схема
 
 TODO. Mermaid-схема узлов, координатора, gateway и платёжного сервиса.
+
+```mermaid
+flowchart TB
+    passenger([Пассажир]) --> gateway
+
+    subgraph coord[coordinator]
+        coordinator[coordinator]
+        coordDb[("БД координатора<br/>placements - карта<br/>transfers - переносы<br/>controller - аренда")]
+        coordinator --- coordDb
+    end
+
+    gateway -- читает карту --> coordinator
+
+    subgraph na[node-a]
+        nodeA[node-a]
+        dbA[("БД node-a<br/>bookings, drivers, outbox")]
+        nodeA --> dbA
+    end
+
+    subgraph nb[node-b]
+        nodeB[node-b]
+        dbB[("БД node-b<br/>bookings, drivers, outbox")]
+        nodeB --> dbB
+    end
+
+    gateway -- "город 1" --> nodeA
+    gateway -- "города 2, 3" --> nodeB
+
+    dbA -- outbox --> worker
+    dbB -- outbox --> worker
+    worker -- резерв / освобождение --> payments
+
+    subgraph pay[payments]
+        payments[payments]
+        payDb[("БД payments<br/>reservations")]
+        payments --> payDb
+    end
+```
 
 ## Полномочия контроллера
 
