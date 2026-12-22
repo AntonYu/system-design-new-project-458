@@ -1,6 +1,6 @@
 {
   "controller": { "leaseMs": 30000 },
   "receiver": { "checkGeneration": true },
-  "booking": { "cancelWhileReserving": true, "cancelWinsLateReserve": false },
-  "payments": { "contract": "v1" }
+  "booking": { "cancelWhileReserving": true, "cancelWinsLateReserve": true },
+  "payments": { "contract": "v2" }
 }
