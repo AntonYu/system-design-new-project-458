@@ -2,8 +2,6 @@
 
 ## Прогноз
 
-TODO. Записать до опыта.
-
 ### Прогон 1: "cancelWhileReserving": true, "cancelWinsLateReserve": false, "contract": "v1"
 
 #### Опыт 1: освобождение приходит раньше резерва
@@ -60,8 +58,6 @@ TODO. Записать до опыта.
 
 ## Условия опыта
 
-TODO. Команды, настройки и исходное состояние стенда.
-
 ### Прогон 1: "cancelWhileReserving": true, "cancelWinsLateReserve": false, "contract": "v1"
 
 #### Опыт 1: освобождение приходит раньше резерва
@@ -109,8 +105,6 @@ TODO. Команды, настройки и исходное состояние 
 В `config/system.json` выставить `booking.cancelWhileReserving : true`, `booking.cancelWinsLateReserve : true`, `contract: v2`. Все остальное как в прогоне 1, опыт 2.
 
 ## Итоги прогона
-
-TODO. Измерения и наблюдения.
 
 ### Прогон 1: "cancelWhileReserving": true, "cancelWinsLateReserve": false, "contract": "v1"
 
@@ -766,8 +760,6 @@ docker compose exec -T app node src/tools/reconcile.ts
 
 
 ## Вывод
-
-TODO. Сопоставить с прогнозом и назвать пределы вывода.
 
 ### Прогон 1: "cancelWhileReserving": true, "cancelWinsLateReserve": false, "contract": "v1"
 
